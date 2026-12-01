@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      - run: npm install -g web-ext
+      - run: npm install -g web-ext@10.8.0
       - run: web-ext lint --source-dir extension
       - run: npm run build:chrome
 
@@ -26,11 +26,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
-      CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
-      CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
-      REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,15 +50,16 @@ jobs:
             git log --no-merges --format='- %s' ${LAST_TAG:+"$LAST_TAG..HEAD"} -- extension
           } > "$RUNNER_TEMP/release-notes.md"
       - if: steps.version.outputs.tag
-        run: npm install -g web-ext
+        run: npm install -g web-ext@10.8.0
       - name: Submit to AMO
         if: steps.version.outputs.tag
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
         run: |
           set +e
           web-ext sign \
             --source-dir extension \
-            --api-key "${{ secrets.AMO_API_KEY }}" \
-            --api-secret "${{ secrets.AMO_API_SECRET }}" \
             --channel listed \
             --amo-metadata extension/amo-metadata.json \
             --timeout 300000 2>&1 | tee sign.log
@@ -84,8 +80,13 @@ jobs:
         if: steps.version.outputs.tag
         run: npm run build:chrome
       - name: Publish to Chrome Web Store
-        if: steps.version.outputs.tag && env.REFRESH_TOKEN != ''
-        run: npx -y chrome-webstore-upload-cli@3 --source dist/better-tabs-chrome.zip
+        if: steps.version.outputs.tag
+        env:
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: npx -y chrome-webstore-upload-cli@3.5.0 --source dist/better-tabs-chrome.zip
       - name: Create GitHub release
         if: steps.version.outputs.tag
         env:
