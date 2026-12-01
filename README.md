@@ -28,7 +28,7 @@ Manage browser tabs and keep site sessions alive.
 
 **Firefox:** install from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/better-tabs1/). If it helps you, a [review](https://addons.mozilla.org/firefox/addon/better-tabs1/reviews/) helps others find it.
 
-**Chrome** (148+, and other Chromium browsers): download `better-tabs-chrome.zip` from the [latest release](../../releases/latest), unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select the unzipped folder.
+**Chrome** (148+, and other Chromium browsers): install from the [Chrome Web Store](https://chromewebstore.google.com/detail/better-tabs/onbkgjhnmkpbkpkoikfjaljcmhapfncn).
 
 ### Local Development
 
